@@ -1,9 +1,10 @@
-import { View, Text, ScrollView, Pressable, ActivityIndicator } from 'react-native';
+import { View, Text, ScrollView, Pressable, ActivityIndicator, Alert } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import FontAwesome from '@expo/vector-icons/FontAwesome';
 import { useState, useEffect } from 'react';
 import { useRouter } from 'expo-router';
 import { useReports, getPeriodDates } from '@/lib/reports';
+import { exportReportToCSV, saveAndShareCSV, formatExportFilename } from '@/lib/export';
 
 type Period = 'today' | 'week' | 'month' | 'year';
 
@@ -71,12 +72,40 @@ function PerformanceBar({ label, value, maxValue, color }: { label: string; valu
 export default function RelatoriosScreen() {
     const router = useRouter();
     const [period, setPeriod] = useState<Period>('month');
+    const [exporting, setExporting] = useState(false);
     const { data, loading, fetchReport } = useReports();
 
     useEffect(() => {
         const dates = getPeriodDates(period);
         fetchReport(dates.start, dates.end);
     }, [period, fetchReport]);
+
+    const handleExport = async () => {
+        if (!data) {
+            Alert.alert('Erro', 'Nenhum dado para exportar');
+            return;
+        }
+
+        setExporting(true);
+        try {
+            const csv = exportReportToCSV({
+                period: data.period,
+                summary: data.summary,
+                daily: data.daily,
+                drivers: data.drivers,
+            });
+
+            const filename = formatExportFilename(`relatorio_${period}`);
+            const result = await saveAndShareCSV(csv, filename);
+
+            if (!result.success) {
+                Alert.alert('Erro', result.error || 'Falha ao exportar');
+            }
+        } catch (error: any) {
+            Alert.alert('Erro', error.message || 'Falha ao exportar');
+        }
+        setExporting(false);
+    };
 
     const periods: { key: Period; label: string }[] = [
         { key: 'today', label: 'Hoje' },
@@ -95,15 +124,42 @@ export default function RelatoriosScreen() {
                 backgroundColor: '#ffffff',
                 flexDirection: 'row',
                 alignItems: 'center',
+                justifyContent: 'space-between',
                 paddingHorizontal: 16,
                 paddingVertical: 12,
                 borderBottomWidth: 1,
                 borderBottomColor: '#e5e7eb',
             }}>
-                <Pressable onPress={() => router.back()} style={{ marginRight: 16 }}>
-                    <FontAwesome name="arrow-left" size={20} color="#111827" />
+                <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+                    <Pressable onPress={() => router.back()} style={{ marginRight: 16 }}>
+                        <FontAwesome name="arrow-left" size={20} color="#111827" />
+                    </Pressable>
+                    <Text style={{ fontSize: 18, fontWeight: '600', color: '#111827' }}>Relatórios</Text>
+                </View>
+
+                {/* Export Button */}
+                <Pressable
+                    onPress={handleExport}
+                    disabled={exporting || loading || !data}
+                    style={({ pressed }) => ({
+                        flexDirection: 'row',
+                        alignItems: 'center',
+                        backgroundColor: pressed ? '#16a34a' : '#22c55e',
+                        paddingHorizontal: 12,
+                        paddingVertical: 8,
+                        borderRadius: 8,
+                        opacity: (exporting || loading || !data) ? 0.5 : 1,
+                    })}
+                >
+                    {exporting ? (
+                        <ActivityIndicator size="small" color="#ffffff" />
+                    ) : (
+                        <FontAwesome name="download" size={14} color="#ffffff" />
+                    )}
+                    <Text style={{ color: '#ffffff', fontWeight: '600', fontSize: 13, marginLeft: 6 }}>
+                        Exportar
+                    </Text>
                 </Pressable>
-                <Text style={{ fontSize: 18, fontWeight: '600', color: '#111827' }}>Relatórios</Text>
             </View>
 
             {/* Period selector */}

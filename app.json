@@ -49,7 +49,10 @@
       "router": {},
       "eas": {
         "projectId": "f212d822-abb1-48d6-8204-506637020205"
-      }
+      },
+      "PAYSUITE_TOKEN": "1289|lj3dn4hN88pa1qHrN532MRoCy7OlWJjtyKKbmFnK7517b672",
+      "ENTERPRISE_WHATSAPP": "+258847976020",
+      "ENTERPRISE_EMAIL": "victor.jfaria@gmail.com"
     }
   }
 }
