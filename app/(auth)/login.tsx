@@ -156,11 +156,13 @@ export default function LoginScreen() {
                     </View>
 
                     {/* Forgot password */}
-                    <Pressable style={{ alignSelf: 'flex-end', marginBottom: 24 }}>
-                        <Text style={{ color: '#22c55e', fontSize: 14, fontWeight: '500' }}>
-                            Esqueci a senha
-                        </Text>
-                    </Pressable>
+                    <Link href="/(auth)/forgot-password" asChild>
+                        <Pressable style={{ alignSelf: 'flex-end', marginBottom: 24 }}>
+                            <Text style={{ color: '#22c55e', fontSize: 14, fontWeight: '500' }}>
+                                Esqueci a senha
+                            </Text>
+                        </Pressable>
+                    </Link>
 
                     {/* Login button */}
                     <Pressable

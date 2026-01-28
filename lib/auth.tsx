@@ -9,6 +9,7 @@ interface AuthContextType {
     signIn: (email: string, password: string) => Promise<{ error: Error | null }>;
     signUp: (email: string, password: string, metadata?: { name?: string }) => Promise<{ error: Error | null }>;
     signOut: () => Promise<void>;
+    resetPassword: (email: string) => Promise<{ error: Error | null }>;
 }
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
@@ -59,8 +60,15 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         await supabase.auth.signOut();
     };
 
+    const resetPassword = async (email: string) => {
+        const { error } = await supabase.auth.resetPasswordForEmail(email, {
+            redirectTo: 'https://chapa-receitas-app.vercel.app/reset-password', // Update with deep link if needed
+        });
+        return { error };
+    };
+
     return (
-        <AuthContext.Provider value={{ session, user, loading, signIn, signUp, signOut }}>
+        <AuthContext.Provider value={{ session, user, loading, signIn, signUp, signOut, resetPassword }}>
             {children}
         </AuthContext.Provider>
     );

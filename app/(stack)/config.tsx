@@ -233,6 +233,13 @@ export default function ConfigScreen() {
                         value="Tocar para editar"
                         onPress={() => setShowEditOrg(true)}
                     />
+                    <Divider />
+                    <SettingsRow
+                        icon="users"
+                        label="Equipa"
+                        value="Gerir membros"
+                        onPress={() => router.push('/(stack)/membros')}
+                    />
                 </SettingsSection>
 
                 {/* Notificações */}
